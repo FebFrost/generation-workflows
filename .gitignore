@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+.env*
+*.safetensors
+*.ckpt
+*.pt
+*.log
+output/
+models/
+*.png
