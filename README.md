@@ -23,6 +23,10 @@ python adapters/comfyui.py --port 8199 --positive "watercolor, lighthouse, sunri
 
 省略种子会随机生成。脚本打印种子、任务 ID 与保存位置，默认等待 600 秒。超时后先检查队列，服务端任务可能仍在运行。保留 PNG 元数据时，可将图片拖回编辑器还原本次参数。分享图片前注意其中可能包含提示词。
 
+## 参考图输入
+
+新画室统一使用[参考图组件](components/reference-input/)，支持多图、逐图说明、排序与历史回填。[图片工作流规范](https://febfrost.github.io/local-ai-knowledge/#flow-references)说明不同模型如何处理图片。当前 Anima 模板与命令行仅接受文生图参数。
+
 ## 如何扩展
 
 - [api.json](workflows/anima/api.json) 负责执行，[graph.json](workflows/anima/graph.json) 负责原生编辑。修改节点时同步更新两份模板。

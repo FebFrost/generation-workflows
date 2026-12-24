@@ -1,0 +1,10 @@
+.reference-input { margin:12px 0; padding:12px; border:1px dashed #88968f; border-radius:10px }
+.reference-input .row { display:flex; align-items:center; justify-content:space-between; margin:0 }
+.reference-input [hidden] { display:none }
+.reference-input .refList { max-height:246px; overflow:auto }
+.reference-input .refList>div { display:grid; grid-template-columns:56px minmax(0,1fr) auto auto; align-items:center; gap:6px; margin-top:8px }
+.reference-input img { width:56px; height:56px; object-fit:contain; border-radius:7px }
+.reference-input label { min-width:0 }
+.reference-input input { display:block; box-sizing:border-box; width:100%; padding:6px; font-size:14px }
+.reference-input button { padding:6px }
+.reference-input .tip { margin-top:8px; font-size:13px }
