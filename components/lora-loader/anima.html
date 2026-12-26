@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anima · LoRA 试画</title>
+<style>
+*{box-sizing:border-box}body{max-width:1080px;margin:4vh auto;padding:0 20px;color:#e2e5ef;background:#11141a;font:15px/1.6 system-ui}
+main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
+section,aside{background:#1c2029;border:1px solid #343946;border-radius:16px;padding:18px}
+button,input,select,textarea{font:inherit;color:inherit;background:#10141c;border:1px solid #444c60;border-radius:7px;padding:6px;max-width:100%}
+input[type=number]{width:100%}input[type=checkbox]{accent-color:#86e5c2}
+button{cursor:pointer;padding:6px 10px}button:hover{border-color:#86e5c2}button:disabled{opacity:.45}
+textarea,img,#run{width:100%}#run{background:#93e6c5;color:#102921;font-weight:bold;margin-top:15px}
+h1{font-size:23px}small,#status{color:#99dabe;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 19% 19%;align-items:center;gap:6px;border-bottom:1px solid #333b49;padding:8px 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#history button{display:block;margin:6px 0;font-size:13px}#preview:not([src]){display:none}
+@media(max-width:800px){main{display:block}aside{margin-top:14px}section{padding:12px}}
+</style>
+<h1>Anima　<small>LoRA 试画</small></h1>
+<main><section>
+<label>正向提示词<textarea id="positive" rows="3">scenery, lighthouse, ocean, sunset, clouds</textarea></label>
+<label>负向提示词 · CFG 1 时忽略<textarea id="negative" rows="1">watermark, text</textarea></label>
+<h3>LoRA 加载器　<small id="count"></small></h3>
+<button id="reset">恢复默认</button> <button id="all">全选</button> <button id="none">全不选</button>
+<div id="list"></div><small>点击触发词插入正向提示词。取消勾选后请自行检查提示词。</small>
+<div class="grid"><label>宽<input id="width" type="number" value="512"></label><label>高<input id="height" type="number" value="512"></label><label>步数<input id="steps" type="number" value="8"></label>
+<label>种子<input id="seed" type="number" placeholder="随机"></label><label>CFG<input id="cfg" type="number" step=".1" value="1"></label><label>采样器<select id="sampler"></select></label></div>
+<button id="run" disabled>生成一张</button></section>
+<aside><div id="status" role="status">正在连接本机 ComfyUI…</div><img id="preview" alt="生成结果"><h3>最近任务 · 载入参数</h3><div id="history"></div></aside></main>
+<script>
+const $=id=>document.getElementById(id), key='anima.lora.v1.', fields=['positive','negative','width','height','steps','seed','cfg','sampler']
+const get=k=>JSON.parse(localStorage.getItem(key+k)||'null'), set=(k,v)=>localStorage.setItem(key+k,JSON.stringify(v))
+let rows=[], jobs=get('jobs')||[]
+async function api(path,body){
+ const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+ const data=await r.json()
+ if(!r.ok)throw Error(data.error||r.status)
+ return data
+}
+function collect(){
+ return rows.map(({item,box,m,c})=>({name:item.name,enabled:box.checked,model:+m.value,clip:+c.value}))
+}
+function save(){
+ $('count').textContent=collect().filter(x=>x.enabled).length+' / '+rows.length+' 已启用'
+ set('draft',collect())
+}
+function restore(state=[],history=false){
+ for(const {item,box,m,c} of rows){
+  const old=state.find(x=>x.name===item.name)
+  box.checked=item.available&&(history?!!old:(old?.enabled??item.default))
+  m.value=old?.model??item.model
+  c.value=old?.clip??item.clip
+ }
+ save()
+}
+function showError(e){$('status').textContent=String(e)}
+async function load(id,fill){
+ const d=await api('/meta?id='+encodeURIComponent(id))
+ if(d.status==='pending'){$('status').textContent='等待任务完成或历史已清理';return false}
+ if(fill){
+  restore(d.studio_loras,true)
+  for(const k of fields)$(k).value=d[k]
+ }
+ const im=d.images[0]
+ $('status').textContent=im?'种子 '+d.seed+' · '+d.studio_loras.length+' 个 LoRA':'任务失败，请查看 ComfyUI 日志'
+ if(im)$('preview').src='http://127.0.0.1:'+d.engine+'/view?'+new URLSearchParams({filename:im.filename,subfolder:im.subfolder,type:im.type})
+ if(fill&&d.studio_loras.length!==collect().filter(x=>x.enabled).length)$('status').textContent+=' · 部分权重缺失'
+ return true
+}
+function historyList(){
+ $('history').replaceChildren()
+ for(const id of jobs){
+  const b=document.createElement('button');b.textContent='载入参数 · '+id.slice(0,8)
+  b.onclick=()=>load(id,true).catch(showError);$('history').append(b)
+ }
+}
+async function start(){
+ const d=await api('/loras')
+ for(const s of d.samplers)$('sampler').add(new Option(s,s))
+ for(const item of d.loras){
+  const el=document.createElement('div');el.className='row'
+  el.innerHTML='<div><label><input type="checkbox"><b></b></label><br><button></button> <small></small></div><label>Model<input type="number" min="-2" max="2" step=".05"></label><label>CLIP<input type="number" min="-2" max="2" step=".05"></label>'
+  const [box,m,c]=el.querySelectorAll('input')
+  el.querySelector('b').textContent=item.label
+  el.querySelector('small').textContent=item.available?'':'缺少文件'
+  const tag=el.querySelector('button');tag.textContent=item.trigger
+  tag.onclick=()=>{if(!$('positive').value.includes(item.trigger))$('positive').value=item.trigger+', '+$('positive').value}
+  for(const input of [box,m,c]){input.disabled=!item.available;input.oninput=save}
+  rows.push({item,box,m,c});$('list').append(el)
+ }
+ restore(get('draft')||[]);historyList()
+ $('reset').onclick=()=>restore()
+ for(const id of ['all','none'])$(id).onclick=()=>{for(const r of rows)r.box.checked=r.item.available&&id==='all';save()}
+ $('status').textContent='就绪 · 请先检查权重和触发词'
+ $('run').disabled=false
+ $('run').onclick=async()=>{
+  $('run').disabled=true;$('preview').removeAttribute('src')
+  try{
+   const body={loras:collect().filter(x=>x.enabled)}
+   for(const k of fields)body[k]=$(k).type==='number'?($(k).value===''?null:+$(k).value):$(k).value
+   const {prompt_id:id}=await api('/render',body)
+   jobs=[id,...jobs].slice(0,20);set('jobs',jobs);historyList()
+   for(let i=0;i<600;i++){if(await load(id,false))return;await new Promise(r=>setTimeout(r,1200))}
+   throw Error('等待超时，请检查任务队列')
+  }catch(e){showError(e)}finally{$('run').disabled=false}
+ }
+}
+start().catch(showError)
+</script></html>

@@ -34,3 +34,7 @@ python adapters/comfyui.py --port 8199 --positive "watercolor, lighthouse, sunri
 - [ComfyUI 适配器](adapters/comfyui.py) 负责填参、提交与查询。未来接入 Krea、MiniMax 时可复用提示词、画幅等字段，另行实现服务端接口。当前仅提供本机 ComfyUI 适配器。
 
 仓库不含模型、密钥、用户图片或 Mac 画室扩展。模型使用条件见 [Anima 官方模型页](https://huggingface.co/circlestone-labs/Anima)。
+
+## Anima LoRA 试画
+
+[安装两款 Anima 风格权重并启动试画页](components/lora-loader/)。支持 AniFrame v2.0 与 sekali_p v2-nor，按需启用，保留基础工作流。独立页面默认连接本机 8199，监听 18200。
