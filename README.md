@@ -6,7 +6,7 @@
 
 ## 六套画室的公共组件
 
-[公共源码与共用方式](components/studio-ui/) · [Studio UI 1.1.0 和图片预览 1.2.0](components/studio-ui/1.1.0/) · [安装、验证和回滚](components/studio-ui/1.1.0/#switch)
+[公共源码与共用方式](components/studio-ui/) · [Studio UI 1.2.0 安装、验证和回滚](components/studio-ui/1.2.0/) · [项目说明规范](https://febfrost.github.io/local-ai-knowledge/ui-copy.html)
 
 Anima、Qwen 2.1、Z-Image Turbo、JANKU、Krea 2 和 MOSS 共用版本化组件。构建器针对各自已有的画室生成安装副本，各画室独立运行和切换版本。下文的 Anima 工作流模板和命令行示例可单独使用。
 

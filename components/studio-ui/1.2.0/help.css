@@ -1,0 +1,25 @@
+.uiInfo.uiInfo[type=button]{
+ display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+ width:24px;height:24px;margin:-3px 0 -3px 2px;padding:0;background:transparent;
+ border:0;border-radius:50%;color:var(--muted,#b1b2bf);cursor:help;flex:none
+}
+.uiInfo.uiInfo[type=button]:is(:hover,:focus-visible,[aria-expanded=true]){
+ background:#ffffff12;color:var(--accent,#d1c3ff)
+}
+.uiInfo:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.uiHelp:not([hidden]){
+ display:block;position:fixed;z-index:120;max-width:min(286px,calc(100vw - 16px));
+ max-height:min(190px,50vh);overflow:auto;background:#30313b;color:#f6f5fb;
+ border:1px solid #535562;box-shadow:0 6px 24px #0005;border-radius:10px;
+ padding:10px 13px;font-size:13px;line-height:1.65;font-weight:400;text-align:left
+}
+#emptyHint:empty,#references .tip:empty,#references .strength:empty{display:none}
+.editor .wrap{margin-bottom:14px}
+.editor .choices{margin-bottom:14px}
+.cfgTitle,.denoiseTitle{font-size:13px;display:block;line-height:19.5px}
+#references .row strong{display:flex;align-items:center;gap:2px}
+#references .row strong small{margin-left:4px}
+#references .denoiseTitle output{float:right}
+#loraPanel .legacyLink{margin-left:auto}
+@media(pointer:coarse){.uiInfo.uiInfo[type=button]{width:30px;height:30px;margin-block:-5px}}
+#references .uploadError:not(:empty),#references .tip:not(:empty){color:#ffc2b8;font-size:13px;margin:8px 0 0}
