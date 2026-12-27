@@ -4,6 +4,12 @@
 
 [搭建笔记与 Windows 实测](https://febfrost.github.io/local-ai-knowledge/#anima-win) · [可视化节点图](workflows/anima/graph.json) · [模型与 SHA-256](workflows/anima/model-manifest.json)
 
+## 六套画室的公共组件
+
+[公共源码与共用方式](components/studio-ui/) · [Studio UI 1.1.0 和图片预览 1.2.0](components/studio-ui/1.1.0/) · [安装、验证和回滚](components/studio-ui/1.1.0/#switch)
+
+Anima、Qwen 2.1、Z-Image Turbo、JANKU、Krea 2 和 MOSS 共用版本化组件。构建器针对各自已有的画室生成安装副本，各画室独立运行和切换版本。下文的 Anima 工作流模板和命令行示例可单独使用。
+
 ## 使用节点编辑器
 
 1. 启动支持 Anima 的 ComfyUI。按清单下载主模型、Qwen3 编码器和 Qwen Image VAE，放入对应模型目录或已配置的共享目录。Windows 可用 `Get-FileHash 文件路径 -Algorithm SHA256` 核对。

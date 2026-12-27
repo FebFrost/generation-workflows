@@ -1,0 +1,14 @@
+<div id="emptyPreview">
+  <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="5" y="8" width="38" height="32" rx="6"/><circle cx="32" cy="18" r="4"/>
+    <path d="m6 34 11-12 10 10 6-6 9 9"/>
+  </svg>
+  <strong>从历史记录选图，或开始生成</strong>
+  <div><button type="button" id="loadLast" disabled>加载上次</button><button type="button" id="openOutput">打开文件夹 ↗</button></div>
+  <small id="emptyHint" role="status">载入最近一张图片和提示词，种子留空</small>
+</div>
+<dialog id="imageMenu" aria-label="图片操作">
+ <button type="button" id="contextSave">保存原图</button>
+ <button type="button" id="contextDestination">选择保存文件夹…</button>
+ <small>原始 PNG · 保留元信息</small>
+</dialog>
